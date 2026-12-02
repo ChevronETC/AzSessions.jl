@@ -124,10 +124,10 @@ function isretryable(e::HTTP.StatusError, s)
     false,s
 end
 isretryable(e::HTTP.ConnectError, s) = true,s
+isretryable(e::HTTP.DNSError, s) = true,s
 isretryable(e::HTTP.TimeoutError, s) = true,s
 isretryable(e::Base.IOError, s) = true,s
 isretryable(e::Base.EOFError, s) = true,s
-isretryable(e::Sockets.DNSError, s) = true,s
 isretryable(e::Exception, s) = HTTP.isrecoverable(e),s
 isretryable(e, s) = false,s
 
