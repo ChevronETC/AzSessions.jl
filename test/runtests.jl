@@ -474,3 +474,15 @@ AzSessions.write_manifest(;client_id=ENV["CLIENT_ID"], client_secret=ENV["CLIENT
     s = String(take!(io))
     @test contains(s, "401")
 end
+
+@testset "AzSessions, retry DNS errors" begin
+    e = HTTP.DNSError("login.microsoftonline.com", ErrorException("Temporary failure in name resolution"))
+    @test AzSessions.isretryable(e, 1.0) == (true, 1.0)
+
+    ncalls = Ref(0)
+    r = with_logger(NullLogger()) do
+        AzSessions.@retry 2 (ncalls[] += 1) == 1 ? throw(e) : "ok"
+    end
+    @test r == "ok"
+    @test ncalls[] == 2
+end
